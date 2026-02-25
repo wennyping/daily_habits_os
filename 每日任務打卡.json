@@ -1,0 +1,1200 @@
+{
+  "name": "每日任務打卡",
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "message"
+        ]
+      },
+      "type": "@aotoki/n8n-nodes-line-messaging.lineMessagingTrigger",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -432
+      ],
+      "id": "9f6a8ffe-cee0-4dca-a17d-3958021cc069",
+      "name": "Line Messaging Trigger",
+      "webhookId": "0f448b21-0b75-4196-bc97-a0b2e119f182",
+      "credentials": {
+        "lineMessagingApi": {
+          "id": "PWPJajRYpc0WFFrl",
+          "name": "Line Messaging account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "日常",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "f7e934fb-07fa-49df-8a86-2ee0006df767"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0c0e63bc-b3a9-4189-b6aa-4a7e77afe0dd",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "外務",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        -48
+      ],
+      "id": "95f4c37a-de71-4230-ad3d-d42803e7e1b4",
+      "name": "區分日常或外務版本"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "3067f318-b309-8041-b619-fd8c4fe9bb0f",
+          "mode": "list",
+          "cachedResultName": "每日小行動資料庫",
+          "cachedResultUrl": "https://www.notion.so/3067f318b3098041b619fd8c4fe9bb0f"
+        },
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "key": "版本|select",
+              "condition": "equals",
+              "selectValue": "日常版本"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1424,
+        -240
+      ],
+      "id": "45f63e33-2501-441f-82c7-d57cdee956f7",
+      "name": "撈取日常任務模組",
+      "credentials": {
+        "notionApi": {
+          "id": "BOoPULmc8LSdcQGL",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "3067f318-b309-8041-b619-fd8c4fe9bb0f",
+          "mode": "list",
+          "cachedResultName": "每日小行動資料庫",
+          "cachedResultUrl": "https://www.notion.so/3067f318b3098041b619fd8c4fe9bb0f"
+        },
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "key": "版本|select",
+              "condition": "equals",
+              "selectValue": "有外務版本"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1424,
+        -48
+      ],
+      "id": "7b087641-c558-474f-bbef-1233b21c0a98",
+      "name": "撈取外務任務模組",
+      "credentials": {
+        "notionApi": {
+          "id": "BOoPULmc8LSdcQGL",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "56d251d4-b8d6-42b4-b06f-6a97ba622829",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        752,
+        -384
+      ],
+      "id": "f599b426-5d95-40c9-9d0a-ae813c966abf",
+      "name": "當天是否已有資料"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "3067f318-b309-80b1-a34f-eececd9ea5bf",
+          "mode": "list",
+          "cachedResultName": "每日小行動紀錄資料庫",
+          "cachedResultUrl": "https://www.notion.so/3067f318b30980b1a34feececd9ea5bf"
+        },
+        "limit": 1,
+        "filterType": "manual",
+        "filters": {
+          "conditions": [
+            {
+              "key": "日期|date",
+              "condition": "equals",
+              "date": "={{ DateTime.now().setZone(\"Asia/Taipei\").toFormat(\"yyyy/MM/dd\") }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        -384
+      ],
+      "id": "207547df-7d03-4732-a025-b85af77b243f",
+      "name": "撈取任務資料庫",
+      "alwaysOutputData": true,
+      "credentials": {
+        "notionApi": {
+          "id": "BOoPULmc8LSdcQGL",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "3067f318-b309-80b1-a34f-eececd9ea5bf",
+          "mode": "list",
+          "cachedResultName": "每日小行動紀錄資料庫",
+          "cachedResultUrl": "https://www.notion.so/3067f318b30980b1a34feececd9ea5bf"
+        },
+        "simple": false,
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "key": "日期|date",
+              "condition": "equals",
+              "date": "={{ DateTime.now().setZone(\"Asia/Taipei\").toFormat(\"yyyy/MM/dd\") }}"
+            }
+          ]
+        },
+        "options": {
+          "sort": {
+            "sortValue": [
+              {
+                "key": "時段|rollup",
+                "direction": "ascending"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        -432
+      ],
+      "id": "85b7b443-3428-4077-b695-026d71773cd6",
+      "name": "撈取任務資料庫1",
+      "executeOnce": true,
+      "credentials": {
+        "notionApi": {
+          "id": "BOoPULmc8LSdcQGL",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "to": "U86784a028fa7485cc31a894b02536b23",
+        "messages": {
+          "values": [
+            {
+              "text": "={{ $json['message'] }}"
+            }
+          ]
+        }
+      },
+      "type": "@aotoki/n8n-nodes-line-messaging.lineMessaging",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        -432
+      ],
+      "id": "bdb09998-a0b4-4dd3-bd31-0af215b2e6e4",
+      "name": "Line Messaging",
+      "credentials": {
+        "lineMessagingApi": {
+          "id": "PWPJajRYpc0WFFrl",
+          "name": "Line Messaging account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "3067f318-b309-80b1-a34f-eececd9ea5bf",
+          "mode": "list",
+          "cachedResultName": "每日小行動紀錄資料庫",
+          "cachedResultUrl": "https://www.notion.so/3067f318b30980b1a34feececd9ea5bf"
+        },
+        "simple": false,
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "key": "日期|date",
+              "condition": "equals",
+              "date": "={{ DateTime.now().setZone(\"Asia/Taipei\").toFormat(\"yyyy/MM/dd\") }}"
+            }
+          ]
+        },
+        "options": {
+          "sort": {
+            "sortValue": [
+              {
+                "key": "時段|rollup",
+                "direction": "ascending"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        -816
+      ],
+      "id": "71fdfc4d-e1d9-4c54-b2c4-c70979df1470",
+      "name": "撈取任務資料庫2",
+      "executeOnce": true,
+      "credentials": {
+        "notionApi": {
+          "id": "BOoPULmc8LSdcQGL",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        528,
+        -720
+      ],
+      "id": "4c134cfd-be1b-4eb0-803e-417bf1c9745d",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "to": "U86784a028fa7485cc31a894b02536b23",
+        "messages": {
+          "values": [
+            {
+              "text": "={{ $json['message'] }}"
+            }
+          ]
+        }
+      },
+      "type": "@aotoki/n8n-nodes-line-messaging.lineMessaging",
+      "typeVersion": 1,
+      "position": [
+        976,
+        -816
+      ],
+      "id": "f562883f-44b4-4456-bee1-250685f27178",
+      "name": "Line Messaging1",
+      "credentials": {
+        "lineMessagingApi": {
+          "id": "PWPJajRYpc0WFFrl",
+          "name": "Line Messaging account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "completed",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        976,
+        -624
+      ],
+      "id": "b635d005-f8a5-447f-8a41-d203a0eb46e8",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "chat_item = None\nnotion_items = []\n\ndebug_list = []\n\nfor item in _items:\n    data = item[\"json\"]\n\n    if \"chatInput\" in data:\n        chat_item = data\n    elif \"properties\" in data:\n        notion_items.append(item)\n\n# 安全檢查\nif not chat_item:\n    return [{\"json\": {\"error\": \"找不到 chatInput\"}}]\n\nuser_input = chat_item[\"chatInput\"].strip()\nnumbers = [int(n) for n in user_input.split()]\n\ntasks = []\ncounter = 1\n\nfor item in notion_items:\n    props = item[\"json\"][\"properties\"]\n\n    title_list = props[\"名稱\"][\"title\"]\n    name = title_list[0][\"plain_text\"] if title_list else \"\"\n    tasks.append({\n        \"number\": counter,\n        \"id\": item[\"json\"][\"id\"],\n        \"name\": name\n    })\n\n    counter += 1\ndebug_list.append(tasks)\ncompleted = [task for task in tasks if task[\"number\"] in numbers]\n\nreturn [{\"json\": {\"completed\": completed}}]\n# return [{\"name\": debug_list}]\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        -624
+      ],
+      "id": "7d3317d4-6784-4c80-9385-bb4231a53b04",
+      "name": "挑出對應編號的任務"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "65bc591b-ee6e-4bdf-ba51-5f7b68e26e14",
+              "leftValue": "={{ $json.message.text.trim().match(/^\\d+(\\s\\d+)*$/)}}",
+              "rightValue": "=",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "5aa8bd57-bb01-42dd-b0a7-18224acbd170",
+              "leftValue": "={{ $json.message.type === \"text\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        80,
+        -720
+      ],
+      "id": "b6c22a87-a9f2-4149-8b16-e5fd749b0d48",
+      "name": "是否輸入數字"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "完成|checkbox",
+              "checkboxValue": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        -624
+      ],
+      "id": "f592fdfe-6872-4fca-823f-7f132d217c09",
+      "name": "任務標示為完成",
+      "alwaysOutputData": false,
+      "credentials": {
+        "notionApi": {
+          "id": "BOoPULmc8LSdcQGL",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "chat_input = None\nnotion_items = []\ntoday = \"\"\n\n# 分離 chatInput 與 Notion 任務\nfor item in _items:\n    data = item[\"json\"]\n\n    if \"chatInput\" in data:\n        chat_input = data[\"chatInput\"].strip()\n    elif data.get(\"object\") == \"page\":\n        notion_items.append(data)\n\nif not chat_input:\n    return [{\"json\": {\"message\": \"⚠️ 沒有輸入\"}}]\n\n# 支援 \"1 2 3\" 輸入格式\nnumbers = [int(n) for n in chat_input.split()]\n\n# 分類容器\nmorning = []\nanytime = []\nworktime = []\nnight = []\n\ncounter = 1\ntotal_count = 0\ndone_count = 0\n\nfor page in notion_items:\n    props = page[\"properties\"]\n\n    # 任務名稱\n    title_list = props[\"名稱\"][\"title\"]\n    name = title_list[0][\"plain_text\"] if title_list else \"\"\n\n    # 時段\n    rollup_array = props[\"時段\"][\"rollup\"][\"array\"]\n    if not rollup_array:\n        continue\n\n    period = rollup_array[0][\"select\"][\"name\"]\n\n    # 原本是否完成\n    is_completed = props[\"完成\"][\"checkbox\"]\n\n    # 本次是否完成\n    just_completed = counter in numbers\n\n    final_done = is_completed or just_completed\n\n    # 計算總數\n    total_count += 1\n    if final_done:\n        done_count += 1\n        line = f\"✅ {counter}. {name}\"\n    else:\n        line = f\"{counter}. {name}\"\n\n    # 分類\n    if \"Morning\" in period:\n        morning.append(line)\n    elif \"Anytime\" in period:\n        anytime.append(line)\n    elif \"Work\" in period:\n        worktime.append(line)\n    elif \"Night\" in period:\n        night.append(line)\n\n    counter += 1\n\n    if not today:\n        today = props[\"日期\"][\"date\"][\"start\"]\n\n# ====== 🌈 進度條計算 ======\n\npercentage = int((done_count / total_count) * 100) if total_count else 0\n\nbar_length = 10\nfilled_length = int(bar_length * done_count / total_count) if total_count else 0\nprogress_bar = \"█\" * filled_length + \"░\" * (bar_length - filled_length)\n\nif percentage == 100:\n  progress_section = (\n      f\"📊 今日完成度：{done_count} / {total_count}\\n\"\n      f\"{progress_bar} {percentage}%\\n\\n\"\n      f\"全部任務都完成啦!\\n\"\n      f\"你今天棒呆了 🌟🌟🌟🌟🌟\\n\\n\"\n  )  \nelse:\n  progress_section = (\n      f\"📊 今日完成度：{done_count} / {total_count}\\n\"\n      f\"{progress_bar} {percentage}%\\n\\n\"\n  )\n\n# ====== 組裝訊息 ======\n\nmessage = f\"🌤 {today} 小行動\\n\\n\"\nmessage += progress_section\n\nif morning:\n    message += \"【☀️ Morning】\\n\" + \"\\n\".join(morning) + \"\\n\\n\"\n\nif anytime:\n    message += \"【🧩 Anytime】\\n\" + \"\\n\".join(anytime) + \"\\n\\n\"\n\nif worktime:\n    message += \"【💼 Working Time】\\n\" + \"\\n\".join(worktime) + \"\\n\\n\"\n\nif night:\n    message += \"【🌙 Night】\\n\" + \"\\n\".join(night) + \"\\n\\n\"\n\nreturn [{\n    \"json\": {\n        \"message\": message\n    }\n}]\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        -816
+      ],
+      "id": "903d1e4e-3faa-44cc-a33a-bb1fe0595c34",
+      "name": "完成任務打勾並組織回傳 Line 格式"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a5b621dd-98bd-4702-ab57-7f06f0bf1d62",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/新增日常任務",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "2b67742a-5e9d-4f58-8ed1-98652792a058",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/新增外務任務",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        80,
+        -240
+      ],
+      "id": "7be2cac8-7868-46e2-8d97-d9b9ae9e2f36",
+      "name": "是否包含日常/外務關鍵字"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "3067f318-b309-80b1-a34f-eececd9ea5bf",
+          "mode": "list",
+          "cachedResultName": "每日小行動紀錄資料庫",
+          "cachedResultUrl": "https://www.notion.so/3067f318b30980b1a34feececd9ea5bf"
+        },
+        "simple": false,
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "key": "日期|date",
+              "condition": "equals",
+              "date": "={{ DateTime.now().setZone(\"Asia/Taipei\").toFormat(\"yyyy/MM/dd\") }}"
+            }
+          ]
+        },
+        "options": {
+          "sort": {
+            "sortValue": [
+              {
+                "key": "時段|rollup",
+                "direction": "ascending"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        2096,
+        -48
+      ],
+      "id": "18d0ef72-5413-4bed-9408-b2fa9a21061a",
+      "name": "撈取任務資料庫3",
+      "executeOnce": true,
+      "credentials": {
+        "notionApi": {
+          "id": "BOoPULmc8LSdcQGL",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "to": "U86784a028fa7485cc31a894b02536b23",
+        "messages": {
+          "values": [
+            {
+              "text": "={{ $json['message'] }}"
+            }
+          ]
+        }
+      },
+      "type": "@aotoki/n8n-nodes-line-messaging.lineMessaging",
+      "typeVersion": 1,
+      "position": [
+        2544,
+        -48
+      ],
+      "id": "cc1f2a1a-a527-4bfa-8ab1-c5869e7771fc",
+      "name": "Line Messaging2",
+      "credentials": {
+        "lineMessagingApi": {
+          "id": "PWPJajRYpc0WFFrl",
+          "name": "Line Messaging account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "today = \"\"\n\n# 分類容器\nmorning = []\nanytime = []\nworktime = []\nnight = []\n\ncounter = 1\ntotal_count = 0\ndone_count = 0\n\nfor item in _items:\n    props = item[\"json\"][\"properties\"]\n\n    # 任務名稱\n    title_list = props[\"名稱\"][\"title\"]\n    name = title_list[0][\"plain_text\"] if title_list else \"\"\n\n    # 時段\n    rollup_array = props[\"時段\"][\"rollup\"][\"array\"]\n    if not rollup_array:\n        continue\n\n    period = rollup_array[0][\"select\"][\"name\"]\n\n    # 任務是否完成\n    is_completed = props[\"完成\"][\"checkbox\"]\n\n    # 計算總數\n    total_count += 1\n    if is_completed:\n        done_count += 1\n        line = f\"✅ {counter}. {name}\"\n    else:\n        line = f\"{counter}. {name}\"\n\n    # 分類\n    if \"Morning\" in period:\n        morning.append(line)\n    elif \"Anytime\" in period:\n        anytime.append(line)\n    elif \"Work\" in period:\n        worktime.append(line)\n    elif \"Night\" in period:\n        night.append(line)\n\n    counter += 1\n\n    if not today:\n        today = props[\"日期\"][\"date\"][\"start\"]\n\n# ====== 🌈 進度條計算 ======\n\npercentage = int((done_count / total_count) * 100) if total_count else 0\n\nbar_length = 10\nfilled_length = int(bar_length * done_count / total_count) if total_count else 0\nprogress_bar = \"█\" * filled_length + \"░\" * (bar_length - filled_length)\n\nprogress_section = (\n    f\"📊 今日完成度：{done_count} / {total_count}\\n\"\n    f\"{progress_bar} {percentage}%\\n\\n\"\n)\n\n# ====== 組裝訊息 ======\n\nmessage = f\"今天的任務已經新增過囉 !\\n\\n\"\nmessage += f\"🌤 {today} 小行動\\n\\n\"\nmessage += progress_section\n\nif morning:\n    message += \"【☀️ Morning】\\n\" + \"\\n\".join(morning) + \"\\n\\n\"\n\nif anytime:\n    message += \"【🧩 Anytime】\\n\" + \"\\n\".join(anytime) + \"\\n\\n\"\n\nif worktime:\n    message += \"【💼 Working Time】\\n\" + \"\\n\".join(worktime) + \"\\n\\n\"\n\nif night:\n    message += \"【🌙 Night】\\n\" + \"\\n\".join(night) + \"\\n\\n\"\n\nreturn [{\n    \"json\": {\n        \"message\": message\n    }\n}]\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        -432
+      ],
+      "id": "7d5c79e2-6c85-42b8-91b5-843d8999119b",
+      "name": "完成任務打勾並組織回傳 Line 格式1"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "morning = []\nanytime = []\nworktime = []\nnight = []\n\nnumbered_tasks = []\ncounter = 1\ntotal_count = 0\n\ntoday = \"\"  # 提前宣告\n\nfor item in _items:\n    props = item[\"json\"][\"properties\"]\n\n    # 取得任務名稱\n    title_list = props[\"名稱\"][\"title\"]\n    name = title_list[0][\"plain_text\"] if title_list else \"\"\n\n    # 取得時段（rollup 版本）\n    rollup_array = props[\"時段\"][\"rollup\"][\"array\"]\n\n    if not rollup_array:\n        continue\n    period = rollup_array[0][\"select\"][\"name\"]\n\n    numbered_tasks.append({\n        \"number\": counter,\n        \"id\": item[\"json\"][\"id\"],\n        \"name\": name,\n        \"period\": period\n    })\n  \n    if \"Morning\" in period:\n        morning.append(f\"{counter}. {name}\")\n    elif \"Anytime\" in period:\n        anytime.append(f\"{counter}. {name}\")\n    elif \"Work\" in period:\n        worktime.append(f\"{counter}. {name}\")\n    elif \"Night\" in period:\n        night.append(f\"{counter}. {name}\")\n\n    counter += 1\n    total_count += 1\n  \n    # 只抓一次日期\n    if not today:\n        today = props[\"日期\"][\"date\"][\"start\"]\n\n# ====== 🌈 進度條計算 ======\n\nprogress_bar = \"█\" * 0 + \"░\" * total_count\n\nprogress_section = (\n    f\"📊 今日完成度：0 / {total_count}\\n\"\n    f\"{progress_bar} 0%\\n\\n\"\n)\n\n# ====== 組裝訊息 ======\n\nmessage = f\"🌤 {today} 小行動\\n\\n\"\nmessage += progress_section\n\nif morning:\n    message += \"【☀️ Morning】\\n\" + \"\\n\".join(morning) + \"\\n\\n\"\n\nif anytime:\n    message += \"【🧩 Anytime】\\n\" + \"\\n\".join(anytime) + \"\\n\\n\"\n\nif worktime: \n    message += \"【💼 Work Time】\\n\" + \"\\n\".join(worktime) + \"\\n\\n\"\n\nif night:\n    message += \"【🌙 Night】\\n\" + \"\\n\".join(night) + \"\\n\\n\"\n\nmessage += \"\\n請輸入要完成的編號（可多個，例如：1 3 5）\"\n\nreturn [{\n    \"json\": {\n        \"tasks\": numbered_tasks,\n        \"message\": message\n    }\n}]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2320,
+        -48
+      ],
+      "id": "f0c4de61-40f1-4d59-a567-4bb44cd2151a",
+      "name": "分類任務並編號"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4fc4408e-d5cd-44b1-9406-805bb7c8f4ce",
+              "name": "chatInput",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        -624
+      ],
+      "id": "5b0f0255-c543-4f3b-add0-c2b86dd04ce7",
+      "name": "儲存數字"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        976,
+        -48
+      ],
+      "id": "6587db94-8d5e-4262-b119-6e53dc68ca09",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "96a518a7-fe94-46f5-9f92-7a415fd22352",
+              "name": "message.text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        -240
+      ],
+      "id": "43f23e6f-6cf4-46f1-8c56-11c27e5213cc",
+      "name": "儲存日常/外務關鍵字"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "3067f318-b309-80b1-a34f-eececd9ea5bf",
+          "mode": "list",
+          "cachedResultName": "每日小行動紀錄資料庫",
+          "cachedResultUrl": "https://www.notion.so/3067f318b30980b1a34feececd9ea5bf"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "名稱|title",
+              "title": "={{ $json.name }}"
+            },
+            {
+              "key": "日期|date",
+              "includeTime": false,
+              "date": "={{ $today }}",
+              "timezone": "Asia/Taipei"
+            },
+            {
+              "key": "每日小行動資料庫|relation",
+              "relationValue": [
+                "={{ $json.id }}"
+              ]
+            },
+            {
+              "key": "復盤資料庫|relation",
+              "relationValue": [
+                "={{ $json.week_id }}"
+              ]
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1872,
+        -48
+      ],
+      "id": "39bee66d-316d-4aba-8693-c2b29be11a6a",
+      "name": "新增任務",
+      "credentials": {
+        "notionApi": {
+          "id": "BOoPULmc8LSdcQGL",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "1517f318-b309-8063-a57c-e1963fbf9e6f",
+          "mode": "list",
+          "cachedResultName": "復盤資料庫",
+          "cachedResultUrl": "https://www.notion.so/1517f318b3098063a57ce1963fbf9e6f"
+        },
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "key": "日期|date",
+              "condition": "on_or_after",
+              "date": "={{ $now.startOf('week').toISO() }}"
+            },
+            {
+              "key": "日期|date",
+              "condition": "on_or_before",
+              "date": "={{ $now.endOf('week').toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1424,
+        144
+      ],
+      "id": "a389d8b6-8103-4a50-be3b-99a2c2fc1d05",
+      "name": "抓取當週復盤資料庫 ID",
+      "credentials": {
+        "notionApi": {
+          "id": "BOoPULmc8LSdcQGL",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combineBySql",
+        "query": "SELECT \n  input1.id,\n  input1.name,\n  input2.id AS week_id\nFROM input1\nCROSS JOIN input2\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1648,
+        -48
+      ],
+      "id": "72e04a1f-5d44-4739-b02e-80102348f0eb",
+      "name": "Merge2"
+    }
+  ],
+  "pinData": {
+    "Line Messaging Trigger": [
+      {
+        "json": {
+          "type": "message",
+          "message": {
+            "type": "text",
+            "id": "602272954385957240",
+            "quoteToken": "ze-T3gvOnBmtDx7sR_Hh1UJ76DNClsfkJZyZNv2doBY_huW9GXikTGL7yhbpQRw-3X1FdGtgZh1wTc9NkhPIbIrLnxrwGvWepnvajiDTZv8EG6W7SK0n5iPJSaU2u-6h1NpHHP2_BCOXEA2ZzRJ6Hg",
+            "markAsReadToken": "hKSWbUgvw1SntOOKxsyoBsJFKIQq8FBM_JMgHo7du41rjiu9wdUInJKs270vrNJwPvmSZMnC99zFNOvjzWt5meNepVwGEGo1wQsGokLe_8AjajiShzMm8Gc7FHwgUq9ef7wBu26ou7Hj7sFqovZWe3qeLiVpi4ihP_mmU3bk7xBwO8Mu6p1iiYruKhUK50C0q1832x99lavVj4ygZJb2xQ",
+            "text": "/新增日常任務"
+          },
+          "webhookEventId": "01KJ45EXDTFS04N5BC8ADAKJMW",
+          "deliveryContext": {
+            "isRedelivery": false
+          },
+          "timestamp": 1771813959079,
+          "source": {
+            "type": "user",
+            "userId": "U86784a028fa7485cc31a894b02536b23"
+          },
+          "replyToken": "72ffb9877f12452c8a23ea4f580de8d2",
+          "mode": "active",
+          "destination": "Ubeef389123fb832e150565ffae3c04f5"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Line Messaging Trigger": {
+      "main": [
+        [
+          {
+            "node": "是否輸入數字",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "是否包含日常/外務關鍵字",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "區分日常或外務版本": {
+      "main": [
+        [
+          {
+            "node": "撈取日常任務模組",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "抓取當週復盤資料庫 ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "撈取外務任務模組",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "抓取當週復盤資料庫 ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "撈取日常任務模組": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "撈取外務任務模組": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "當天是否已有資料": {
+      "main": [
+        [
+          {
+            "node": "撈取任務資料庫1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "撈取任務資料庫": {
+      "main": [
+        [
+          {
+            "node": "當天是否已有資料",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "撈取任務資料庫1": {
+      "main": [
+        [
+          {
+            "node": "完成任務打勾並組織回傳 Line 格式1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Line Messaging": {
+      "main": [
+        []
+      ]
+    },
+    "撈取任務資料庫2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "挑出對應編號的任務",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "完成任務打勾並組織回傳 Line 格式",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "任務標示為完成",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "挑出對應編號的任務": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "是否輸入數字": {
+      "main": [
+        [
+          {
+            "node": "撈取任務資料庫2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "儲存數字",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "任務標示為完成": {
+      "main": [
+        []
+      ]
+    },
+    "完成任務打勾並組織回傳 Line 格式": {
+      "main": [
+        [
+          {
+            "node": "Line Messaging1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "是否包含日常/外務關鍵字": {
+      "main": [
+        [
+          {
+            "node": "儲存日常/外務關鍵字",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "撈取任務資料庫3": {
+      "main": [
+        [
+          {
+            "node": "分類任務並編號",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "完成任務打勾並組織回傳 Line 格式1": {
+      "main": [
+        [
+          {
+            "node": "Line Messaging",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "分類任務並編號": {
+      "main": [
+        [
+          {
+            "node": "Line Messaging2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "儲存數字": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "區分日常或外務版本",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "儲存日常/外務關鍵字": {
+      "main": [
+        [
+          {
+            "node": "撈取任務資料庫",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "新增任務": {
+      "main": [
+        [
+          {
+            "node": "撈取任務資料庫3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "抓取當週復盤資料庫 ID": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "新增任務",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ddda290d-8719-4e44-9afe-3c42d509235f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1426d8858b35db5cae48c3f528badbe7706b6c14828036c52620e55683cd442b"
+  },
+  "id": "v3km1b7nXUikhl4giMEGD",
+  "tags": []
+}
