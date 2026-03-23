@@ -2,26 +2,15 @@
   "name": "每日任務打卡",
   "nodes": [
     {
-      "parameters": {
-        "events": [
-          "message"
-        ]
-      },
-      "type": "@aotoki/n8n-nodes-line-messaging.lineMessagingTrigger",
+      "parameters": {},
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1,
       "position": [
         -144,
         -432
       ],
       "id": "9f6a8ffe-cee0-4dca-a17d-3958021cc069",
-      "name": "Line Messaging Trigger",
-      "webhookId": "0f448b21-0b75-4196-bc97-a0b2e119f182",
-      "credentials": {
-        "lineMessagingApi": {
-          "id": "PWPJajRYpc0WFFrl",
-          "name": "Line Messaging account"
-        }
-      }
+      "name": "Line Messaging Trigger"
     },
     {
       "parameters": {
@@ -38,7 +27,7 @@
                 "conditions": [
                   {
                     "leftValue": "={{ $json.message.text }}",
-                    "rightValue": "日常",
+                    "rightValue": "恢復日",
                     "operator": {
                       "type": "string",
                       "operation": "contains"
@@ -61,7 +50,29 @@
                   {
                     "id": "0c0e63bc-b3a9-4189-b6aa-4a7e77afe0dd",
                     "leftValue": "={{ $json.message.text }}",
-                    "rightValue": "外務",
+                    "rightValue": "最小行動",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1d2e3f4a-5b6c-7d8e-9f0a-1b2c3d4e5f6a",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "日常版",
                     "operator": {
                       "type": "string",
                       "operation": "contains"
@@ -102,7 +113,11 @@
             {
               "key": "版本|select",
               "condition": "equals",
-              "selectValue": "日常版本"
+              "selectValue": "日常版"
+            },
+            {
+              "key": "封存|checkbox",
+              "condition": "equals"
             }
           ]
         },
@@ -141,7 +156,11 @@
             {
               "key": "版本|select",
               "condition": "equals",
-              "selectValue": "有外務版本"
+              "selectValue": "最小行動"
+            },
+            {
+              "key": "封存|checkbox",
+              "condition": "equals"
             }
           ]
         },
@@ -289,7 +308,7 @@
     {
       "parameters": {
         "operation": "send",
-        "to": "U86784a028fa7485cc31a894b02536b23",
+        "to": "={{ $env.LINE_OWNER_USER_ID }}",
         "messages": {
           "values": [
             {
@@ -377,7 +396,7 @@
     {
       "parameters": {
         "operation": "send",
-        "to": "U86784a028fa7485cc31a894b02536b23",
+        "to": "={{ $env.LINE_OWNER_USER_ID }}",
         "messages": {
           "values": [
             {
@@ -537,7 +556,7 @@
             {
               "id": "a5b621dd-98bd-4702-ab57-7f06f0bf1d62",
               "leftValue": "={{ $json.message.text }}",
-              "rightValue": "/新增日常任務",
+              "rightValue": "/新增恢復日任務",
               "operator": {
                 "type": "string",
                 "operation": "contains"
@@ -546,7 +565,16 @@
             {
               "id": "2b67742a-5e9d-4f58-8ed1-98652792a058",
               "leftValue": "={{ $json.message.text }}",
-              "rightValue": "/新增外務任務",
+              "rightValue": "/新增最小行動任務",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "c3d89012-ef12-4b56-9c45-1234567890ab",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/新增日常版任務",
               "operator": {
                 "type": "string",
                 "operation": "contains"
@@ -619,7 +647,7 @@
     {
       "parameters": {
         "operation": "send",
-        "to": "U86784a028fa7485cc31a894b02536b23",
+        "to": "={{ $env.LINE_OWNER_USER_ID }}",
         "messages": {
           "values": [
             {
@@ -842,39 +870,51 @@
       ],
       "id": "72e04a1f-5d44-4739-b02e-80102348f0eb",
       "name": "Merge2"
-    }
-  ],
-  "pinData": {
-    "Line Messaging Trigger": [
-      {
-        "json": {
-          "type": "message",
-          "message": {
-            "type": "text",
-            "id": "602272954385957240",
-            "quoteToken": "ze-T3gvOnBmtDx7sR_Hh1UJ76DNClsfkJZyZNv2doBY_huW9GXikTGL7yhbpQRw-3X1FdGtgZh1wTc9NkhPIbIrLnxrwGvWepnvajiDTZv8EG6W7SK0n5iPJSaU2u-6h1NpHHP2_BCOXEA2ZzRJ6Hg",
-            "markAsReadToken": "hKSWbUgvw1SntOOKxsyoBsJFKIQq8FBM_JMgHo7du41rjiu9wdUInJKs270vrNJwPvmSZMnC99zFNOvjzWt5meNepVwGEGo1wQsGokLe_8AjajiShzMm8Gc7FHwgUq9ef7wBu26ou7Hj7sFqovZWe3qeLiVpi4ihP_mmU3bk7xBwO8Mu6p1iiYruKhUK50C0q1832x99lavVj4ygZJb2xQ",
-            "text": "/新增日常任務"
-          },
-          "webhookEventId": "01KJ45EXDTFS04N5BC8ADAKJMW",
-          "deliveryContext": {
-            "isRedelivery": false
-          },
-          "timestamp": 1771813959079,
-          "source": {
-            "type": "user",
-            "userId": "U86784a028fa7485cc31a894b02536b23"
-          },
-          "replyToken": "72ffb9877f12452c8a23ea4f580de8d2",
-          "mode": "active",
-          "destination": "Ubeef389123fb832e150565ffae3c04f5"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "3067f318-b309-8041-b619-fd8c4fe9bb0f",
+          "mode": "list",
+          "cachedResultName": "每日小行動資料庫",
+          "cachedResultUrl": "https://www.notion.so/3067f318b3098041b619fd8c4fe9bb0f"
         },
-        "pairedItem": {
-          "item": 0
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "key": "版本|select",
+              "condition": "equals",
+              "selectValue": "恢復日"
+            },
+            {
+              "key": "封存|checkbox",
+              "condition": "equals"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1624,
+        -160
+      ],
+      "id": "4e762680-ec70-4930-8b55-ddadc9abda89",
+      "name": "撈取恢復日任務模組",
+      "credentials": {
+        "notionApi": {
+          "id": "BOoPULmc8LSdcQGL",
+          "name": "Notion account"
         }
       }
-    ]
-  },
+    }
+  ],
   "connections": {
     "Line Messaging Trigger": {
       "main": [
@@ -896,7 +936,7 @@
       "main": [
         [
           {
-            "node": "撈取日常任務模組",
+            "node": "撈取恢復日任務模組",
             "type": "main",
             "index": 0
           },
@@ -909,6 +949,18 @@
         [
           {
             "node": "撈取外務任務模組",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "抓取當週復盤資料庫 ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "撈取日常任務模組",
             "type": "main",
             "index": 0
           },
@@ -1182,19 +1234,20 @@
           }
         ]
       ]
+    },
+    "撈取恢復日任務模組": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": true,
   "settings": {
-    "executionOrder": "v1",
-    "binaryMode": "separate",
-    "availableInMCP": false
-  },
-  "versionId": "ddda290d-8719-4e44-9afe-3c42d509235f",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "1426d8858b35db5cae48c3f528badbe7706b6c14828036c52620e55683cd442b"
-  },
-  "id": "v3km1b7nXUikhl4giMEGD",
-  "tags": []
+    "executionOrder": "v1"
+  }
 }
